@@ -1,0 +1,179 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  cloud-algorithms-dashboard.json: |
+    {
+      "title": "Cloud Load Balancing Algorithms",
+      "uid": "cloud-lb-algorithms",
+      "schemaVersion": 38,
+      "version": 1,
+      "refresh": "10s",
+      "time": { "from": "now-30m", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "title": "API Request Rate (req/s)",
+          "type": "timeseries",
+          "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+          "targets": [
+            {
+              "expr": "rate(stampvm_requests_total[1m])",
+              "legendFormat": "STAMP-VM {{method}} {{endpoint}} {{status}}"
+            },
+            {
+              "expr": "rate(amrlb_requests_total[1m])",
+              "legendFormat": "AMRLB {{method}} {{endpoint}} {{status}}"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "API Request Latency P99 (seconds)",
+          "type": "timeseries",
+          "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.99, rate(stampvm_request_duration_seconds_bucket[5m]))",
+              "legendFormat": "STAMP-VM P99 {{endpoint}}"
+            },
+            {
+              "expr": "histogram_quantile(0.99, rate(amrlb_request_duration_seconds_bucket[5m]))",
+              "legendFormat": "AMRLB P99 {{endpoint}}"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Algorithm Execution Time P99 (seconds)",
+          "type": "timeseries",
+          "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.99, rate(stampvm_algorithm_duration_seconds_bucket[5m]))",
+              "legendFormat": "STAMP-VM Algorithm P99"
+            },
+            {
+              "expr": "histogram_quantile(0.99, rate(amrlb_algorithm_duration_seconds_bucket[5m]))",
+              "legendFormat": "AMRLB Algorithm P99"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Pod CPU Utilization (%)",
+          "type": "timeseries",
+          "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+          "targets": [
+            {
+              "expr": "rate(container_cpu_usage_seconds_total{namespace='cloud-algorithms'}[1m]) * 100",
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Pod Memory Usage (MB)",
+          "type": "timeseries",
+          "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+          "targets": [
+            {
+              "expr": "container_memory_working_set_bytes{namespace='cloud-algorithms'} / 1024 / 1024",
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "title": "Pod Status (Running Pods)",
+          "type": "stat",
+          "gridPos": { "x": 12, "y": 16, "w": 6, "h": 8 },
+          "targets": [
+            {
+              "expr": "count(kube_pod_status_phase{namespace='cloud-algorithms', phase='Running'})",
+              "legendFormat": "Running Pods"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "title": "HPA Replica Count",
+          "type": "timeseries",
+          "gridPos": { "x": 18, "y": 16, "w": 6, "h": 8 },
+          "targets": [
+            {
+              "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace='cloud-algorithms'}",
+              "legendFormat": "{{horizontalpodautoscaler}}"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "title": "STAMP-VM: Placements vs Rejections (cumulative)",
+          "type": "stat",
+          "gridPos": { "x": 0, "y": 24, "w": 6, "h": 6 },
+          "targets": [
+            {
+              "expr": "stampvm_placements_total",
+              "legendFormat": "Placements"
+            },
+            {
+              "expr": "stampvm_rejections_total",
+              "legendFormat": "Rejections"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "title": "STAMP-VM: Migrations (cumulative)",
+          "type": "stat",
+          "gridPos": { "x": 6, "y": 24, "w": 6, "h": 6 },
+          "targets": [
+            {
+              "expr": "stampvm_migrations_total",
+              "legendFormat": "Migrations"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "title": "AMRLB: Tasks Scheduled (cumulative)",
+          "type": "stat",
+          "gridPos": { "x": 12, "y": 24, "w": 6, "h": 6 },
+          "targets": [
+            {
+              "expr": "amrlb_tasks_scheduled_total",
+              "legendFormat": "Tasks Scheduled"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "title": "Node CPU Utilization (%)",
+          "type": "timeseries",
+          "gridPos": { "x": 0, "y": 30, "w": 12, "h": 8 },
+          "targets": [
+            {
+              "expr": "100 - (avg by(node) (rate(node_cpu_seconds_total{mode='idle'}[1m])) * 100)",
+              "legendFormat": "Node {{node}}"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "title": "Node Memory Utilization (%)",
+          "type": "timeseries",
+          "gridPos": { "x": 12, "y": 30, "w": 12, "h": 8 },
+          "targets": [
+            {
+              "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+              "legendFormat": "Node {{instance}}"
+            }
+          ]
+        }
+      ]
+    }

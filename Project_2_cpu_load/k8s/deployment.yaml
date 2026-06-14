@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: amrlb-cpu-load-balancer
+  namespace: cloud-algorithms
+  labels:
+    app: amrlb-cpu-load-balancer
+    version: "1.0.0"
+    project: cloud-computing-sem6
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: amrlb-cpu-load-balancer
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: amrlb-cpu-load-balancer
+        version: "1.0.0"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8001"
+        prometheus.io/path: "/metrics"
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: amrlb-cpu-load-balancer
+
+      containers:
+        - name: amrlb
+          image: <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/amrlb-cpu-load-balancer:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8001
+              name: http
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: amrlb-config
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            failureThreshold: 10
+            periodSeconds: 5
+
+      restartPolicy: Always
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000

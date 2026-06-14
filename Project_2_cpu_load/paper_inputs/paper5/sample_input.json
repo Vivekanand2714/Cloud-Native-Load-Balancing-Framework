@@ -1,0 +1,18 @@
+{
+  "paper": "paper5",
+  "num_tasks": 40,
+  "seed": 7,
+  "task_length_mi_range": [20000, 400000],
+  "arrival_gap_range": [0.0, 6.0],
+  "task_bandwidth_mb_range": [100, 1000],
+  "task_ram_mb_range": [128, 1024],
+  "vm_specs": [
+    {"vm_id": 1, "mips": 500, "ram_mb": 1024, "bandwidth_mbps": 1000},
+    {"vm_id": 2, "mips": 650, "ram_mb": 1024, "bandwidth_mbps": 1200},
+    {"vm_id": 3, "mips": 800, "ram_mb": 2048, "bandwidth_mbps": 1500},
+    {"vm_id": 4, "mips": 900, "ram_mb": 2048, "bandwidth_mbps": 1800},
+    {"vm_id": 5, "mips": 1000, "ram_mb": 2048, "bandwidth_mbps": 2000}
+  ],
+  "score_formula": "availableMIPS + availableRAM + availableBW",
+  "metrics_focus": ["avg_response_time", "avg_utilization", "throughput"]
+}

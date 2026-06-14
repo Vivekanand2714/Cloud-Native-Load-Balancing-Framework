@@ -1,0 +1,24 @@
+{
+  "paper": "paper4",
+  "num_tasks": 40,
+  "seed": 7,
+  "task_length_mi_range": [20000, 400000],
+  "arrival_gap_range": [0.0, 6.0],
+  "nodes": [
+    {
+      "node_id": 1,
+      "clusters": [
+        {"vm_id": 1, "mips": 400, "bandwidth_mbps": 300},
+        {"vm_id": 2, "mips": 450, "bandwidth_mbps": 350}
+      ]
+    },
+    {
+      "node_id": 2,
+      "clusters": [
+        {"vm_id": 3, "mips": 500, "bandwidth_mbps": 400},
+        {"vm_id": 4, "mips": 550, "bandwidth_mbps": 450}
+      ]
+    }
+  ],
+  "metrics_focus": ["avg_response_time", "load_balance_stddev"]
+}

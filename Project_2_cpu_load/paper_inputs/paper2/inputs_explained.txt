@@ -1,0 +1,11 @@
+vm_status_initial:
+All VMs start as AVAILABLE.
+
+queue_enabled:
+If no VM is free, the task is placed into a queue.
+
+vm_mips:
+VM processing speeds used by the simulator.
+
+metrics_focus:
+Main outputs usually studied for this paper.

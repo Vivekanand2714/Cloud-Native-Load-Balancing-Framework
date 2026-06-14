@@ -1,0 +1,232 @@
+# ── Grafana ConfigMap – datasource auto-provisioning ─────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: amrlb
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus:9090
+        access: proxy
+        isDefault: true
+
+---
+# ── Grafana ConfigMap – dashboard auto-provisioning ──────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-provider
+  namespace: amrlb
+data:
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: amrlb
+        folder: AMRLB
+        type: file
+        options:
+          path: /var/lib/grafana/dashboards
+
+---
+# ── Grafana ConfigMap – AMRLB dashboard JSON ─────────────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-amrlb
+  namespace: amrlb
+data:
+  amrlb.json: |
+    {
+      "title": "AMRLB Load Balancing Dashboard",
+      "uid":   "amrlb-main",
+      "schemaVersion": 38,
+      "version": 2,
+      "refresh": "10s",
+      "time": {"from": "now-30m", "to": "now"},
+      "panels": [
+        {
+          "id": 1, "type": "timeseries",
+          "title": "Total Request Rate – All Endpoints (req/s)",
+          "description": "Requests per second across all pods and endpoints",
+          "gridPos": {"x":0,"y":0,"w":12,"h":8},
+          "targets": [{"datasource":"Prometheus","expr":"sum by (pod) (rate(http_requests_total{job=\"amrlb\"}[1m]))","legendFormat":"{{pod}}"}],
+          "fieldConfig": {"defaults": {"unit": "reqps", "color": {"mode": "palette-classic"}}}
+        },
+        {
+          "id": 2, "type": "timeseries",
+          "title": "HTTP Latency p95 per Pod (ms)",
+          "description": "95th percentile response time – should stay under 500ms",
+          "gridPos": {"x":12,"y":0,"w":12,"h":8},
+          "targets": [{"datasource":"Prometheus","expr":"histogram_quantile(0.95, sum by (pod, le) (rate(http_request_duration_seconds_bucket{job=\"amrlb\"}[1m]))) * 1000","legendFormat":"p95 {{pod}}"}],
+          "fieldConfig": {"defaults": {"unit": "ms"}}
+        },
+        {
+          "id": 3, "type": "timeseries",
+          "title": "HTTP Latency p50 per Pod (ms)",
+          "description": "Median response time per pod",
+          "gridPos": {"x":0,"y":8,"w":12,"h":8},
+          "targets": [{"datasource":"Prometheus","expr":"histogram_quantile(0.50, sum by (pod, le) (rate(http_request_duration_seconds_bucket{job=\"amrlb\"}[1m]))) * 1000","legendFormat":"p50 {{pod}}"}],
+          "fieldConfig": {"defaults": {"unit": "ms"}}
+        },
+        {
+          "id": 4, "type": "timeseries",
+          "title": "Request Rate by Endpoint (req/s)",
+          "description": "Which endpoints are being called most",
+          "gridPos": {"x":12,"y":8,"w":12,"h":8},
+          "targets": [{"datasource":"Prometheus","expr":"sum by (handler) (rate(http_requests_total{job=\"amrlb\"}[1m]))","legendFormat":"{{handler}}"}],
+          "fieldConfig": {"defaults": {"unit": "reqps"}}
+        },
+        {
+          "id": 5, "type": "stat",
+          "title": "Total Requests Served",
+          "description": "Cumulative requests across all pods",
+          "gridPos": {"x":0,"y":16,"w":6,"h":4},
+          "targets": [{"datasource":"Prometheus","expr":"sum(http_requests_total{job=\"amrlb\"})","legendFormat":"Total"}],
+          "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "thresholds"}, "thresholds": {"steps": [{"color":"green","value":0}]}}}
+        },
+        {
+          "id": 6, "type": "stat",
+          "title": "Active Pods Scraping",
+          "description": "Number of pods Prometheus is scraping",
+          "gridPos": {"x":6,"y":16,"w":6,"h":4},
+          "targets": [{"datasource":"Prometheus","expr":"count(up{job=\"amrlb\"} == 1)","legendFormat":"Pods"}],
+          "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "thresholds"}, "thresholds": {"steps": [{"color":"red","value":0},{"color":"yellow","value":1},{"color":"green","value":3}]}}}
+        },
+        {
+          "id": 7, "type": "stat",
+          "title": "HTTP Error Rate (5xx)",
+          "description": "Should be 0 at all times",
+          "gridPos": {"x":12,"y":16,"w":6,"h":4},
+          "targets": [{"datasource":"Prometheus","expr":"sum(rate(http_requests_total{job=\"amrlb\",status=~\"5..\"}[5m]))","legendFormat":"5xx/s"}],
+          "fieldConfig": {"defaults": {"unit": "reqps", "color": {"mode": "thresholds"}, "thresholds": {"steps": [{"color":"green","value":0},{"color":"red","value":0.01}]}}}
+        },
+        {
+          "id": 8, "type": "stat",
+          "title": "Avg Request Duration (ms)",
+          "description": "Average response time across all pods",
+          "gridPos": {"x":18,"y":16,"w":6,"h":4},
+          "targets": [{"datasource":"Prometheus","expr":"sum(rate(http_request_duration_seconds_sum{job=\"amrlb\"}[1m])) / sum(rate(http_request_duration_seconds_count{job=\"amrlb\"}[1m])) * 1000","legendFormat":"avg ms"}],
+          "fieldConfig": {"defaults": {"unit": "ms", "color": {"mode": "thresholds"}, "thresholds": {"steps": [{"color":"green","value":0},{"color":"yellow","value":200},{"color":"red","value":1000}]}}}
+        },
+        {
+          "id": 9, "type": "timeseries",
+          "title": "AMRLB App Memory Usage (MB)",
+          "description": "Resident memory per pod from process metrics",
+          "gridPos": {"x":0,"y":20,"w":12,"h":8},
+          "targets": [{"datasource":"Prometheus","expr":"process_resident_memory_bytes{job=\"amrlb\"} / 1024 / 1024","legendFormat":"{{pod}}"}],
+          "fieldConfig": {"defaults": {"unit": "MB"}}
+        },
+        {
+          "id": 10, "type": "timeseries",
+          "title": "AMRLB App CPU Usage (seconds/s)",
+          "description": "CPU time consumed per pod",
+          "gridPos": {"x":12,"y":20,"w":12,"h":8},
+          "targets": [{"datasource":"Prometheus","expr":"rate(process_cpu_seconds_total{job=\"amrlb\"}[1m])","legendFormat":"{{pod}}"}],
+          "fieldConfig": {"defaults": {"unit": "s"}}
+        },
+        {
+          "id": 11, "type": "timeseries",
+          "title": "/schedule/default – Request Rate (req/s)",
+          "description": "Hits on the default AMRLB benchmark endpoint",
+          "gridPos": {"x":0,"y":28,"w":12,"h":8},
+          "targets": [{"datasource":"Prometheus","expr":"sum by (pod) (rate(http_requests_total{job=\"amrlb\",handler=\"/schedule/default\"}[1m]))","legendFormat":"{{pod}}"}],
+          "fieldConfig": {"defaults": {"unit": "reqps"}}
+        },
+        {
+          "id": 12, "type": "timeseries",
+          "title": "POST /schedule – Request Rate (req/s)",
+          "description": "Hits on the custom workload endpoint",
+          "gridPos": {"x":12,"y":28,"w":12,"h":8},
+          "targets": [{"datasource":"Prometheus","expr":"sum by (pod) (rate(http_requests_total{job=\"amrlb\",handler=\"/schedule\",method=\"POST\"}[1m]))","legendFormat":"{{pod}}"}],
+          "fieldConfig": {"defaults": {"unit": "reqps"}}
+        },
+        {
+          "id": 13, "type": "timeseries",
+          "title": "Request Rate by Status Code",
+          "description": "2xx = success, 4xx = client error, 5xx = server error",
+          "gridPos": {"x":0,"y":36,"w":24,"h":8},
+          "targets": [{"datasource":"Prometheus","expr":"sum by (status) (rate(http_requests_total{job=\"amrlb\"}[1m]))","legendFormat":"HTTP {{status}}"}],
+          "fieldConfig": {"defaults": {"unit": "reqps"}}
+        }
+      ]
+    }
+
+---
+# ── Grafana Deployment ────────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: amrlb
+  labels:
+    app: grafana
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:10.4.2
+          ports:
+            - containerPort: 3000
+          env:
+            - name:  GF_SECURITY_ADMIN_USER
+              value: admin
+            - name:  GF_SECURITY_ADMIN_PASSWORD
+              value: amrlb2024
+            - name:  GF_AUTH_ANONYMOUS_ENABLED
+              value: "false"
+          resources:
+            requests:
+              cpu:    "100m"
+              memory: "128Mi"
+            limits:
+              cpu:    "300m"
+              memory: "256Mi"
+          volumeMounts:
+            - name: datasources
+              mountPath: /etc/grafana/provisioning/datasources
+            - name: dashboard-provider
+              mountPath: /etc/grafana/provisioning/dashboards
+            - name: dashboard-json
+              mountPath: /var/lib/grafana/dashboards
+      volumes:
+        - name: datasources
+          configMap:
+            name: grafana-datasources
+        - name: dashboard-provider
+          configMap:
+            name: grafana-dashboard-provider
+        - name: dashboard-json
+          configMap:
+            name: grafana-dashboard-amrlb
+
+---
+# ── Grafana Service (LoadBalancer – public URL) ───────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: amrlb
+  labels:
+    app: grafana
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type:   "nlb"
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  selector:
+    app: grafana
+  ports:
+    - port:       80
+      targetPort: 3000

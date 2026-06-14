@@ -1,0 +1,16 @@
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.git
+.gitignore
+*.md
+*.xlsx
+*.csv
+*.pdf
+*.docx
+*.png
+jmeter/
+paper_inputs/
+deploy.sh
+deploy.ps1

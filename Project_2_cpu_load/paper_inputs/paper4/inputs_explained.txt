@@ -1,0 +1,11 @@
+nodes:
+Top-level server groups.
+
+clusters:
+Data centers or VM groups inside each node.
+
+node counter:
+Current number of active requests handled by a node.
+
+cluster counter:
+Current number of active requests handled by a cluster or VM.

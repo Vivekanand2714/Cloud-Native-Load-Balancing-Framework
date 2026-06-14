@@ -1,0 +1,98 @@
+{
+  "title": "AMRLB Load Balancing Dashboard",
+  "uid": "amrlb-dashboard",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP Request Rate (req/s)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(http_requests_total{namespace=\"amrlb\"}[1m])",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP Request Latency (p95, ms)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{namespace=\"amrlb\"}[1m])) * 1000",
+          "legendFormat": "p95 {{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Pod CPU Usage (%)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(container_cpu_usage_seconds_total{namespace=\"amrlb\", container=\"amrlb-app\"}[1m]) * 100",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Pod Memory Usage (MB)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "container_memory_working_set_bytes{namespace=\"amrlb\", container=\"amrlb-app\"} / 1024 / 1024",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Active Pod Count",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 16, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "count(kube_pod_status_ready{namespace=\"amrlb\", condition=\"true\"})",
+          "legendFormat": "Ready Pods"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "HTTP Error Rate (5xx)",
+      "type": "stat",
+      "gridPos": { "x": 6, "y": 16, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "rate(http_requests_total{namespace=\"amrlb\", status=~\"5..\"}[1m])",
+          "legendFormat": "5xx errors/s"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "HPA Replica Count",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 4 },
+      "targets": [
+        {
+          "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace=\"amrlb\"}",
+          "legendFormat": "Current Replicas"
+        },
+        {
+          "expr": "kube_horizontalpodautoscaler_status_desired_replicas{namespace=\"amrlb\"}",
+          "legendFormat": "Desired Replicas"
+        }
+      ]
+    }
+  ]
+}

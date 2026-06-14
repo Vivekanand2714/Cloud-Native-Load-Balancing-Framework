@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stampvm-storage-balancer
+  namespace: cloud-algorithms
+  labels:
+    app: stampvm-storage-balancer
+  annotations:
+    # AWS Load Balancer Controller — creates an internet-facing ALB
+    service.beta.kubernetes.io/aws-load-balancer-type: "external"
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: "ip"
+spec:
+  type: LoadBalancer
+  selector:
+    app: stampvm-storage-balancer
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8000

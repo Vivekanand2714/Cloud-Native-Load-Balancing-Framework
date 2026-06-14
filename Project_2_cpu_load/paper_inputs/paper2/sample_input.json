@@ -1,0 +1,12 @@
+{
+  "paper": "paper2",
+  "num_tasks": 40,
+  "seed": 7,
+  "task_length_mi_range": [20000, 400000],
+  "arrival_gap_range": [0.0, 6.0],
+  "task_bandwidth_mb_range": [100, 1000],
+  "vm_mips": [200, 400, 600, 800, 1000],
+  "vm_status_initial": "AVAILABLE",
+  "queue_enabled": true,
+  "metrics_focus": ["avg_response_time", "avg_waiting_time", "throughput"]
+}

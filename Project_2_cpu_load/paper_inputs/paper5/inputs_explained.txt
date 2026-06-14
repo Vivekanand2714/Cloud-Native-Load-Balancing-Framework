@@ -1,0 +1,11 @@
+task_ram_mb_range:
+RAM demand used for generated tasks.
+
+vm_specs:
+Per-VM resource specification.
+
+score_formula:
+The main paper scoring rule used to select a VM.
+
+max task threshold:
+Upper bound used to avoid overloading one VM with too many tasks.

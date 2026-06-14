@@ -1,0 +1,8 @@
+extraScrapeConfigs: |
+  - job_name: 'stampvm-balancer'
+    static_configs:
+      - targets:
+        - '192.168.83.32:8000'
+        - '192.168.25.153:8000'
+        - '192.168.38.59:8000'
+    metrics_path: /metrics

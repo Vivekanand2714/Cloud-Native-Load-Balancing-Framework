@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stampvm-config
+  namespace: cloud-algorithms
+  labels:
+    app: stampvm-storage-balancer
+data:
+  # Uvicorn worker count — override per environment
+  WORKERS: "2"
+  # Log level
+  LOG_LEVEL: "info"
+  # App port
+  PORT: "8000"

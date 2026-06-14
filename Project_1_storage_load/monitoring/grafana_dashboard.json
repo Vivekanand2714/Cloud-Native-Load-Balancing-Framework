@@ -1,0 +1,113 @@
+{
+  "title": "STAMP-VM Storage Load Balancer",
+  "uid": "stampvm-dashboard",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Request Rate (accepted vs rejected)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(stampvm_requests_total{status='accepted'}[1m])",
+          "legendFormat": "Accepted / s"
+        },
+        {
+          "expr": "rate(stampvm_requests_total{status='rejected'}[1m])",
+          "legendFormat": "Rejected / s"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Placement Latency (p50 / p95 / p99)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, rate(stampvm_placement_latency_seconds_bucket[1m]))",
+          "legendFormat": "p50"
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(stampvm_placement_latency_seconds_bucket[1m]))",
+          "legendFormat": "p95"
+        },
+        {
+          "expr": "histogram_quantile(0.99, rate(stampvm_placement_latency_seconds_bucket[1m]))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Node Storage Utilization (%)",
+      "type": "bargauge",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "stampvm_node_storage_utilization_pct",
+          "legendFormat": "{{ node_id }}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Node Composite Pressure Score",
+      "type": "bargauge",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "stampvm_node_pressure_score",
+          "legendFormat": "{{ node_id }}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"] }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Total Migrations",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 16, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "stampvm_migrations_total",
+          "legendFormat": "Migrations"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Total Accepted Requests",
+      "type": "stat",
+      "gridPos": { "x": 6, "y": 16, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "stampvm_requests_total{status='accepted'}",
+          "legendFormat": "Accepted"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Total Rejected Requests",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 16, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "stampvm_requests_total{status='rejected'}",
+          "legendFormat": "Rejected"
+        }
+      ]
+    }
+  ]
+}

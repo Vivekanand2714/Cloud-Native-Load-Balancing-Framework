@@ -1,0 +1,13 @@
+{
+  "paper": "paper6",
+  "num_tasks": 40,
+  "seed": 7,
+  "task_length_mi_range": [20000, 400000],
+  "arrival_gap_range": [0.0, 6.0],
+  "task_bandwidth_mb_range": [100, 1000],
+  "vm_mips": [200, 400, 600, 800, 1000],
+  "poisson_model": true,
+  "arrival_lambda": "computed_from_workload",
+  "selection_rule": "minimum_processing_time_with_demand_check",
+  "metrics_focus": ["avg_response_time", "throughput", "load_balance_stddev"]
+}

@@ -1,0 +1,23 @@
+tasks: total number of tasks/jobs used in the simulation
+seed: random seed used to generate the same workload again
+
+makespan: total time needed to finish all tasks
+
+avg_response_time: average time from task arrival to task completion
+
+avg_waiting_time: average time a task waits before it starts execution
+
+avg_execution_time: average actual running time of a task on a VM
+
+throughput: number of completed tasks per unit time
+
+avg_utilization: average VM resource usage during the simulation
+
+load_balance_stddev: how evenly the load is distributed across VMs
+
+migration_overhead: extra time added because of task migration between VMs
+
+
+lower is better for makespan, avg_response_time, avg_waiting_time, load_balance_stddev, migration_overhead
+
+higher is better for throughput and avg_utilization

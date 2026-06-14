@@ -1,0 +1,26 @@
+num_tasks:
+Number of cloud tasks to simulate.
+
+seed:
+Random seed used to generate the same workload again.
+
+task_length_mi_range:
+Task size range in million instructions.
+
+arrival_gap_range:
+Time gap between incoming tasks.
+
+task_bandwidth_mb_range:
+Bandwidth need of each task.
+
+vm_mips:
+Processing speed of each VM.
+
+vm_bandwidth_mbps:
+Bandwidth capacity of each VM.
+
+underload_threshold:
+VM is underloaded if utilization is below this value.
+
+overload_threshold:
+VM is overloaded if utilization is above this value.

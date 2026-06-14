@@ -1,0 +1,13 @@
+{
+  "paper": "paper1",
+  "num_tasks": 40,
+  "seed": 7,
+  "task_length_mi_range": [20000, 400000],
+  "arrival_gap_range": [0.0, 6.0],
+  "task_bandwidth_mb_range": [100, 1000],
+  "vm_mips": [200, 400, 600, 800, 1000],
+  "vm_bandwidth_mbps": [100, 250, 500, 750, 1000],
+  "underload_threshold": 0.25,
+  "overload_threshold": 0.8,
+  "metrics_focus": ["makespan", "avg_utilization", "migration_overhead"]
+}

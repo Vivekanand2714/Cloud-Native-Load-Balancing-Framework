@@ -1,0 +1,11 @@
+poisson_model:
+If true, request arrival behavior is estimated with Poisson distribution.
+
+arrival_lambda:
+Average request arrival rate.
+
+selection_rule:
+Server selection policy used in this implementation.
+
+current workload:
+How many requests are already being served or waiting on a VM.

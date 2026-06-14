@@ -1,0 +1,633 @@
+Dynamic load balancing algorithm for balancing the workload among virtual machine in cloud computing
+
+Example of Proposed Load Balancing Algorithm
+Step 1: Virtual Machines
+VM	MIPS	CPU	Capacity (MIPS × CPU)
+VM1	1000	1	1000
+VM2	800	1	800
+VM3	500	1	500
+
+Capacity = processing power
+
+Step 2: Tasks
+Task	Length (MI)
+T1	20000
+T2	15000
+T3	10000
+T4	8000
+T5	5000
+
+Step 3: Sorting (as per paper)
+Tasks → Descending order
+ T1 > T2 > T3 > T4 > T5
+VMs → Descending MIPS
+ VM1 > VM2 > VM3
+
+Step 4: Initial Scheduling (FCFS)
+
+Assign tasks one by one:
+
+VM	Tasks Assigned
+VM1	T1, T4
+VM2	T2, T5
+VM3	T3
+
+Step 5: Load Calculation
+
+Formula (from paper):
+Load= Total Task Length/Capacity
+	​
+
+✔ VM1
+
+= (20000 + 8000) / 1000 = 28
+
+✔ VM2
+
+= (15000 + 5000) / 800 = 25
+
+✔ VM3
+
+= 10000 / 500 = 20
+
+
+Step 6: Identify VM Status
+
+Using thresholds from paper:
+
+Underloaded < 25%
+Overloaded > 80%
+
+Here (simplified view):
+
+VM	Load	Status
+VM1	28	 Overloaded
+VM2	25	 Balanced
+VM3	20	 Underloaded
+
+
+Step 7: Load Balancing (Task Migration)
+
+Move task from Overloaded VM → Underloaded VM
+
+Move T4 (8000) from VM1 → VM3
+
+
+
+Step 8: New Assignment
+VM	Tasks
+VM1	T1
+VM2	T2, T5
+VM3	T3, T4
+
+
+Step 9: Recalculate Load
+✔ VM1
+
+= 20000 / 1000 = 20
+
+✔ VM2
+
+= 20000 / 800 = 25
+
+✔ VM3
+
+= (10000 + 8000) / 500 = 36
+
+
+Step 10: Final Status
+VM	Status
+VM1	Balanced
+VM2	Balanced
+VM3	Balanced
+
+Load is now distributed better
+
+
+
+Step 11: Makespan Calculation
+
+Formula:
+Execution Time= Task Length/VM Capacity
+
+	​
+
+VM1:
+
+= 20000 / 1000 = 20
+
+VM2:
+
+= 20000 / 800 = 25
+
+VM3:
+
+= 18000 / 500 = 36
+
+Makespan = MAX(20, 25, 36) = 36
+
+
+
+
+
+
+
+
+
+Load_balancing_in_cloud_computing_using_dynamic_load_management_algorithm
+
+Example Setup (Simple & Exam-Friendly)
+ Virtual Machines
+VM	Max Capacity	Current Load	Status
+VM1	10		2		AVAILABLE
+VM2	15		5		AVAILABLE
+VM3	8		6		AVAILABLE
+ Incoming Requests (Tasks)
+T1 = 3
+T2 = 4
+T3 = 6
+T4 = 2
+
+
+ Step-by-Step Execution
+Step 1: Assign T1 (Load = 3)
+
+Find least loaded VM:
+
+VM1 → load = 2 (least)
+VM2 → 5
+VM3 → 6
+
+✔ Assign T1 → VM1
+
+Updated:
+
+VM	Load
+VM1	5
+VM2	5
+VM3	6
+
+
+ Step 2: Assign T2 (Load = 4)
+
+ Least load:
+
+VM1 = 5
+VM2 = 5
+VM3 = 6
+
+✔ Tie → choose first (VM1)
+
+✔ Assign T2 → VM1
+
+Updated:
+
+VM	Load
+VM1	9
+VM2	5
+VM3	6
+
+
+Step 3: Assign T3 (Load = 6)
+
+ Least load:
+
+VM1 = 9
+VM2 = 5 ✅
+VM3 = 6
+
+✔ Assign T3 → VM2
+
+Updated:
+
+VM	Load
+VM1	9
+VM2	11
+VM3	6
+
+
+ Step 4: Assign T4 (Load = 2)
+
+ Least load:
+
+VM1 = 9
+VM2 = 11
+VM3 = 6 ✅
+
+✔ Assign T4 → VM3
+
+Updated:
+
+VM	Load
+VM1	9
+VM2	11
+VM3	8 (FULL → BUSY)
+
+
+ What if a new task comes?
+Step 5: New Task T5 = 5
+
+Check available VMs:
+
+VM1 = 9 (can take only 1 more)
+VM2 = 11 (can take 4 more)
+VM3 = FULL ❌
+
+ No VM can fully handle task of size 5
+
+✔ According to paper:
+➡ Return -1 → task goes to queue
+
+ Step 6: When VM finishes a task
+
+Suppose:
+
+VM1 completes task of load 4
+→ New load = 5
+
+Now assign queued task T5
+
+✔ T5 → VM1
+
+
+
+
+
+
+
+Dynamic_Method_for_Load_Balancing_in_Cloud
+
+
+Example of Dynamic Load Balancing (From Your Paper)
+System Setup
+
+We have 2 Server Nodes, each with 2 Data Centers
+
+Node A
+A1 → 3 requests
+A2 → 2 requests
+Total load = 5
+
+Node B
+B1 → 4 requests
+B2 → 1 request
+Total load = 5
+ 
+
+New Request Arrives
+Now a new client request comes.
+
+ Step 1: Select Least Loaded Node
+
+Both Node A = 5
+Node B = 5
+
+ Tie → choose any (assume Node A)
+
+Step 2: Select Least Loaded Data Center in Node A
+Data Center	Load
+A1	3
+A2	2
+
+ Select A2 (minimum load)
+
+ Step 3: Assign Request
+A2 → 2 → 3
+Node A total → 5 → 6
+
+Updated System
+Node A
+A1 = 3
+A2 = 3
+ Total = 6
+
+Node B
+B1 = 4
+B2 = 1
+ Total = 5
+
+ Next Request Comes
+Step 1: Choose Node
+Node A = 6
+Node B = 5
+
+ Choose Node B
+
+Step 2: Choose Data Center in Node B
+Data Center	Load
+B1	4
+B2	1
+
+ Choose B2
+
+Step 3: Assign Request
+B2 → 1 → 2
+Node B → 5 → 6
+
+
+ Final State
+Node	Data Centers	Total
+A	3, 3		6
+B	4, 2		6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+A Dynamic Approach to Load Balancing in Cloud Infrastructure: Enhancing Energy Efficiency and Resource Utilization
+
+This paper introduces a novel Score-Based Dynamic Load Balancer (SBDLB) that allocates workloads to virtual machines based on real-time performance metrics. Their objective is to enhance resource utilization and overall system efficiency. 
+EXAMPLE: SBDLB (Score-Based Dynamic Load Balancer)
+
+VMs:
+VM1 -> MIPS = 500, RAM = 1000, BW = 1000, Tasks = 1
+VM2 -> MIPS = 1000, RAM = 2000, BW = 2000, Tasks = 2
+
+Threshold = 3
+
+Tasks:
+T1 -> 2000
+T2 -> 6000
+
+
+1. MIN-MAX NORMALIZATION
+
+Formula:
+y = ((x - xmin) / (xmax - xmin)) * (ymax - ymin) + ymin
+
+Assume:
+xmin = 1
+xmax = 10000
+
+
+For Task T2 (6000) on VM2 (MIPS = 1000):
+
+y = ((6000 - 1) / (10000 - 1)) * (1000 - 0)
+y = (5999 / 9999) * 1000
+y = 600
+
+Required MIPS = 600
+
+
+For RAM (2000):
+
+y = (5999 / 9999) * 2000
+y = 1200
+
+Required RAM = 1200
+
+
+For Bandwidth (2000):
+
+y = (5999 / 9999) * 2000
+y = 1200
+
+Required BW = 1200
+
+
+2. RESOURCE CHECK
+
+For VM2:
+MIPS: 1000 >= 600  -> OK
+RAM: 2000 >= 1200 -> OK
+BW: 2000 >= 1200  -> OK
+
+VM2 is valid
+
+
+3. SCORE CALCULATION
+
+Formula:
+Score = availableMIPS + availableRAM + availableBW
+
+VM1:
+Score = 500 + 1000 + 1000 = 2500
+
+VM2:
+Score = 1000 + 2000 + 2000 = 5000
+
+Selected VM = VM2 (highest score)
+
+
+4. AVERAGE RESPONSE TIME
+
+Formula:
+R = (R1 + R2) / n
+
+Assume:
+T1 = 4 ms
+T2 = 6 ms
+
+R = (4 + 6) / 2 = 5 ms
+
+
+5. DATA CENTER PROCESSING TIME
+
+Formula:
+TDC = LastFinishTime - FirstStartTime
+
+Assume:
+First start = 0 ms
+Last finish = 10 ms
+
+TDC = 10 - 0 = 10 ms
+
+
+6. AVERAGE DATA CENTER PROCESSING TIME
+
+Formula:
+PDC = (TDC1 + TDC2) / n
+
+Assume:
+DC1 = 10 ms
+DC2 = 8 ms
+
+PDC = (10 + 8) / 2 = 9 ms
+
+
+7. OPERATIONAL COST
+
+Formula:
+CDC = TDC * CostPerSec
+
+Assume:
+TDC = 10
+CostPerSec = 3
+
+CDC = 10 * 3 = 30
+
+Final Cost = 30
+
+
+
+
+
+
+
+
+
+
+
+
+Optimizing cloud data center performance with demand-responsive load-balancing scheme
+
+This paper proposes a smart load-balancing method that distributes user requests across cloud servers based on real-time demand and server capacity, instead of blindly assigning tasks. The authors propose a Demand-Responsive Dynamic Load Balancing Scheme. The system predicts incoming requests using Poisson distribution, evaluates server capacity and service rate, allows servers to decide acceptance using game theory, and assigns each request to the most suitable server to minimize response time.
+
+STEP 0: SYSTEM SETUP
+
+Servers:
+S1 -> CPU = 100, Current Load = 40, Service Rate = 10
+S2 -> CPU = 120, Current Load = 20, Service Rate = 15
+S3 -> CPU = 80,  Current Load = 60, Service Rate = 8
+
+
+STEP 1: POISSON ARRIVAL
+
+Formula:
+P(X = k) = (e^(-lambda) * lambda^k) / k!
+
+Given:
+lambda = 4
+
+For k = 2:
+P(X = 2) = (e^(-4) * 4^2) / 2!
+         = 0.146
+
+Requests generated:
+R1 = 10
+R2 = 20
+
+
+STEP 2: SIRO QUEUE (Service in Random Order)
+
+Processing order:
+R2 first
+R1 next
+
+
+STEP 3: ERLANG SERVICE TIME
+
+Formula:
+Service Time = 1 / (k * mu)
+
+Given:
+k = 2
+
+S1:
+T = 1 / (2 * 10) = 0.05
+
+S2:
+T = 1 / (2 * 15) = 0.033
+
+S3:
+T = 1 / (2 * 8) = 0.062
+
+Fastest server = S2
+
+
+STEP 4: GAME THEORY DECISION
+
+Payoff Matrix:
+
+            Accept   Reject
+Demand        +1       -1
+Reject         0        0
+
+Decision:
+Accept if system performance is good
+Reject if server is overloaded
+
+For R2:
+S1 -> Accept
+S2 -> Accept
+S3 -> Reject
+
+
+STEP 5: ASSIGNMENT MODEL
+
+Formula:
+Z = sum of (l_ij * s_ij)
+
+Cost formula:
+Cost = Load / Service Rate
+
+For R2 = 20:
+
+S1:
+Cost = 20 / 10 = 2
+
+S2:
+Cost = 20 / 15 = 1.33   <-- minimum
+
+S3:
+Rejected
+
+Assignment:
+R2 -> S2
+
+Update:
+S2 load = 20 + 20 = 40
+
+
+STEP 6: NEXT REQUEST R1 = 10
+
+Capacity condition:
+New Load <= 80% of CPU
+
+S1:
+40 + 10 = 50 <= 80  -> Accept
+
+S2:
+40 + 10 = 50 <= 96  -> Accept
+
+S3:
+60 + 10 = 70 > 64   -> Reject
+
+
+Cost Calculation:
+
+S1:
+Cost = 10 / 10 = 1
+
+S2:
+Cost = 10 / 15 = 0.66   <-- minimum
+
+Assignment:
+R1 -> S2
+
+Update:
+S2 load = 40 + 10 = 50
+
+
+STEP 7: RESPONSE TIME
+
+Formula:
+Response Time = Load / Service Rate
+
+R2:
+20 / 15 = 1.33 sec
+
+R1:
+10 / 15 = 0.66 sec
+
+
+FINAL RESULT:
+
+R2 -> S2
+R1 -> S2
+
+Reason:
+S2 has highest service rate and lowest cost
